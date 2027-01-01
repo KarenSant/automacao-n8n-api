@@ -1,0 +1,16 @@
+{
+  "name": "automacao-n8n-api",
+  "nodes": [
+    {"name": "Webhook", "type": "n8n-nodes-base.webhook", "parameters": {"httpMethod": "POST", "path": "vendas"}},
+    {"name": "API", "type": "n8n-nodes-base.httpRequest", "parameters": {"method": "GET", "url": "https://api.exemplo.com/vendas"}},
+    {"name": "Python", "type": "n8n-nodes-base.code", "parameters": {"language": "python", "pythonCode": "# trata os dados recebidos da API"}},
+    {"name": "SQL", "type": "n8n-nodes-base.postgres", "parameters": {"operation": "executeQuery", "query": "INSERT INTO vendas_silver SELECT * FROM vendas_bronze;"}},
+    {"name": "Alerta", "type": "n8n-nodes-base.emailSend", "parameters": {"subject": "Automacao concluida", "text": "Fluxo N8N executado com sucesso."}}
+  ],
+  "connections": {
+    "Webhook": {"main": [[{"node": "API", "type": "main", "index": 0}]]},
+    "API": {"main": [[{"node": "Python", "type": "main", "index": 0}]]},
+    "Python": {"main": [[{"node": "SQL", "type": "main", "index": 0}]]},
+    "SQL": {"main": [[{"node": "Alerta", "type": "main", "index": 0}]]}
+  }
+}
